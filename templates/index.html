@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="An interactive body fat visualizer for men and women. Calculate your BMI, BMR, and see what different body fat percentages look like.">
+    <meta name="keywords" content="body fat visualizer, body fat percentage, bmi calculator, bmr calculator, fitness tool, body fat images">
+    <meta name="robots" content="index, follow">
+    <title>Interactive Body Fat Visualizer & BMI Calculator</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <h1 class="sr-only">Interactive Body Fat Visualizer</h1>
+    <div class="container">
+        <div class="content-wrapper">
+            <div class="left-col">
+                <div class="visualizer">
+                    <div class="image-container">
+                        <!-- Image will be updated by JS -->
+                        <img id="body-image" src="{{ url_for('static', filename='images/15per_3pose_male.png') }}" alt="Body fat visualization">
+                        <div class="image-overlays">
+                            <span class="click-instruction">Click the image to toggle between genders</span>
+                            <span class="ai-disclaimer">Models are AI generated</span>
+                        </div>
+                    </div>
+
+                    <div class="slider-container">
+                        <h2 id="bf-display">15% Body Fat</h2>
+                        <input type="range" id="bf-slider" min="0" max="6" value="2" step="1">
+                        <div class="slider-labels">
+                            <span>< 10%</span>
+                            <span>10%</span>
+                            <span>15%</span>
+                            <span>25%</span>
+                            <span>35%</span>
+                            <span>45%</span>
+                            <span>> 45%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="right-col">
+                <h3>Settings & Calculators</h3>
+                <div class="gender-toggle">
+                    <input type="radio" id="male" name="gender" value="male" checked>
+                    <label for="male">Male</label>
+                    <input type="radio" id="female" name="gender" value="female">
+                    <label for="female">Female</label>
+                </div>
+
+                <div class="calculator-inputs">
+                    <div class="input-row">
+                        <label for="calc-age">Age:</label>
+                        <input type="number" id="calc-age" value="25" min="1">
+                    </div>
+                    <div class="input-row">
+                        <label>Height:</label>
+                        <div class="multi-input">
+                            <input type="number" id="calc-height" value="175" min="1">
+                            <input type="number" id="calc-height-in" value="0" min="0" max="11" style="display: none;" placeholder="in">
+                            <select id="height-unit">
+                                <option value="cm">cm</option>
+                                <option value="ft">ft/in</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="input-row">
+                        <label>Weight:</label>
+                        <div class="multi-input">
+                            <input type="number" id="calc-weight" value="70" min="1">
+                            <select id="weight-unit">
+                                <option value="kg">kg</option>
+                                <option value="lbs">lbs</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="calculator-results">
+                    <p><strong>BMI:</strong> <strong id="bmi-result">--</strong></p>
+                    <div class="bmi-scale">
+                        <h4>Body Mass Index Scale</h4>
+                        <ul>
+                            <li><span class="color-box" style="background-color: #e6c200;"></span> Underweight: less than 18.5</li>
+                            <li><span class="color-box" style="background-color: #00cc00;"></span> Normal weight: 18.5 - 25</li>
+                            <li><span class="color-box" style="background-color: #ff8c00;"></span> Overweight: 25 - 30</li>
+                            <li><span class="color-box" style="background-color: #cc0000;"></span> Obesity: greater than 30</li>
+                        </ul>
+                    </div>
+                    
+                    <p><strong>BMR (Calories/day):</strong> <span id="bmr-result">--</span></p>
+                    <p class="bmr-info">BMR (Basal Metabolic Rate) is the number of calories your body burns at rest just to maintain basic life functions. Eating fewer calories than this (plus your daily activity) results in weight loss, while eating more leads to weight gain.</p>
+                </div>
+
+                <h3>About this Body Fat %</h3>
+                <p id="bf-description">Select a body fat percentage to see details.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pass Python data safely to JavaScript -->
+    <script>
+        const bodyFatData = {{ body_fat_data | tojson | safe }};
+        const bodyFatText = {{ body_fat_text | tojson | safe }};
+    </script>
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
