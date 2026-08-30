@@ -26,13 +26,16 @@
 
                     <div class="slider-container">
                         <h2 id="bf-display">15% Body Fat</h2>
-                        <input type="range" id="bf-slider" min="0" max="6" value="2" step="1">
+                        <input type="range" id="bf-slider" min="0" max="9" value="{{ init_slider_index }}" step="1">
                         <div class="slider-labels">
                             <span>< 10%</span>
                             <span>10%</span>
                             <span>15%</span>
+                            <span>20%</span>
                             <span>25%</span>
+                            <span>30%</span>
                             <span>35%</span>
+                            <span>40%</span>
                             <span>45%</span>
                             <span>> 45%</span>
                         </div>
@@ -41,11 +44,17 @@
             </div>
             
             <div class="right-col">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px;">
+                    <h3 style="margin: 0;">About this Body Fat %</h3>
+                    <button id="share-btn" style="padding: 2px 8px; font-size: 11px; cursor: pointer; border: 1px solid #999; background: #f9f9f9; color: #333;">Share Link</button>
+                </div>
+                <p id="bf-description">Select a body fat percentage to see details.</p>
+<br>
                 <h3>Settings & Calculators</h3>
                 <div class="gender-toggle">
-                    <input type="radio" id="male" name="gender" value="male" checked>
+                    <input type="radio" id="male" name="gender" value="male" {% if init_gender == 'male' %}checked{% endif %}>
                     <label for="male">Male</label>
-                    <input type="radio" id="female" name="gender" value="female">
+                    <input type="radio" id="female" name="gender" value="female" {% if init_gender == 'female' %}checked{% endif %}>
                     <label for="female">Female</label>
                 </div>
 
@@ -93,8 +102,6 @@
                     <p class="bmr-info">BMR (Basal Metabolic Rate) is the number of calories your body burns at rest just to maintain basic life functions. Eating fewer calories than this (plus your daily activity) results in weight loss, while eating more leads to weight gain.</p>
                 </div>
 
-                <h3>About this Body Fat %</h3>
-                <p id="bf-description">Select a body fat percentage to see details.</p>
             </div>
         </div>
     </div>

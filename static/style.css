@@ -36,12 +36,14 @@ body {
 
 .left-col {
     flex: 3;
-    min-width: 400px;
+    min-width: 250px;
+    width: 100%;
 }
 
 .right-col {
     flex: 1;
     min-width: 250px;
+    width: 100%;
     text-align: left;
     padding: 20px;
     background-color: #f9f9f9;
@@ -113,7 +115,7 @@ body {
 
 .bmi-scale h4 {
     margin: 0 0 5px 0;
-    font-size: 13px;
+    font-size: 10px;
 }
 
 .bmi-scale ul {
@@ -137,7 +139,7 @@ body {
 }
 
 .bmr-info {
-    font-size: 11px;
+    font-size: 10px;
     color: #555;
     margin-top: 5px !important;
 }
@@ -146,30 +148,38 @@ body {
     margin: 10px 0;
     border: 1px solid #999;
     background-color: #f9f9f9;
-    padding: 5px 5px 30px 5px;
+    padding: 5px 5px 45px 5px;
     min-height: 200px;
     position: relative;
 }
 
-.click-instruction {
+.image-overlays {
     position: absolute;
-    bottom: 8px;
-    left: 0;
-    right: 0;
-    text-align: center;
-    font-size: 13px;
-    color: #555;
+    bottom: 5px;
+    right: 5px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+}
+.click-instruction {
+    font-size: 11px;
+    color: #333;
     font-style: italic;
     pointer-events: none;
+    background: rgba(249, 249, 249, 0.9);
+    padding: 1px 4px;
+    border: 1px solid #ccc;
+    border-radius: 0;
 }
-
 .ai-disclaimer {
-    position: absolute;
-    bottom: 8px;
-    right: 10px;
-    font-size: 11px;
-    color: #999;
+    font-size: 9px;
+    color: #555;
     pointer-events: none;
+    background: rgba(249, 249, 249, 0.9);
+    padding: 1px 4px;
+    border: 1px solid #ccc;
+    border-radius: 0;
 }
 
 .image-container img {
@@ -193,13 +203,13 @@ body {
 }
 
 input[type="range"] {
-    width: 60%;
+    width: 90%;
     max-width: 500px;
     margin: 10px 0;
 }
 
 .slider-labels {
-    width: 60%;
+    width: 90%;
     max-width: 500px;
     margin: 0 auto;
     display: flex;
@@ -210,4 +220,10 @@ input[type="range"] {
 
 footer {
     display: none;
+}
+
+@media (min-width: 768px) {
+    input[type='range'], .slider-labels {
+        width: 60%;
+    }
 }

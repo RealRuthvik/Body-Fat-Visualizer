@@ -17,8 +17,8 @@ document.addEventListener("DOMContentLoaded", function() {
     const labelSpans = document.querySelectorAll('.slider-labels span');
     
     // The possible body fat percentages corresponding to the slider values (0 to 6)
-    const sliderLabels = ['< 10', '10', '15', '25', '35', '45', '> 45'];
-    const imageKeys = [5, 10, 15, 25, 35, 45, 60];
+    const sliderLabels = ['< 10', '10', '15', '20', '25', '30', '35', '40', '45', '> 45'];
+    const imageKeys = [5, 10, 15, 20, 25, 30, 35, 40, 45, 60];
     
     // Toggle gender on image click
     bodyImage.addEventListener('click', function() {
@@ -65,14 +65,14 @@ document.addEventListener("DOMContentLoaded", function() {
         // Red for extremes
         labelSpans[0].style.color = 'red';
         labelSpans[0].title = 'Extremely unhealthy';
-        labelSpans[6].style.color = 'red';
-        labelSpans[6].title = 'Extremely unhealthy';
+        labelSpans[9].style.color = 'red';
+        labelSpans[9].title = 'Extremely unhealthy';
         
         // Green for ideal
         if (selectedGender === 'female') {
-            labelSpans[3].style.color = 'green';
-            labelSpans[3].style.fontWeight = 'bold';
-            labelSpans[3].title = 'Ideal body fat percentage for normal woman';
+            labelSpans[4].style.color = 'green';
+            labelSpans[4].style.fontWeight = 'bold';
+            labelSpans[4].title = 'Ideal body fat percentage for normal woman';
         } else {
             labelSpans[2].style.color = 'green';
             labelSpans[2].style.fontWeight = 'bold';
@@ -166,4 +166,109 @@ document.addEventListener("DOMContentLoaded", function() {
     
     // Initialize
     updateVisualizer();
+
+    // --- Analytics Tracking ---
+    let sessionId = 'unknown';
+    
+    // 1. Log visit on load
+    fetch('/api/track/visit', { method: 'POST' })
+        .then(res => res.json())
+        .then(data => {
+            if(data.session_id) {
+                sessionId = data.session_id;
+                trackEvent('page_view', { path: window.location.pathname });
+            }
+        })
+        .catch(e => console.error("Analytics error", e));
+
+    function trackEvent(eventType, eventData) {
+        if(sessionId === 'unknown') return;
+        fetch('/api/track/event', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({
+                session_id: sessionId,
+                event_type: eventType,
+                event_data: eventData
+            })
+        }).catch(e => console.error("Analytics event error", e));
+    }
+
+    function debounce(func, wait) {
+        let timeout;
+        return function(...args) {
+            clearTimeout(timeout);
+            timeout = setTimeout(() => func.apply(this, args), wait);
+        };
+    }
+
+    for (let radio of genderRadios) {
+        radio.addEventListener('change', function() {
+            trackEvent('gender_toggle', { gender: this.value });
+        });
+    }
+
+    bodyImage.addEventListener('click', function() {
+        let selectedGender = genderRadios[0].checked ? genderRadios[0].value : genderRadios[1].value;
+        trackEvent('gender_toggle', { gender: selectedGender, source: 'image_click' });
+    });
+
+    const debouncedSliderTrack = debounce(function(val) {
+        let selectedGender = genderRadios[0].checked ? genderRadios[0].value : genderRadios[1].value;
+        trackEvent('slider_change', { body_fat: sliderLabels[val], gender: selectedGender });
+    }, 1500);
+    
+    slider.addEventListener('input', function() {
+        debouncedSliderTrack(this.value);
+    });
+
+    const debouncedCalcTrack = debounce(function() {
+        trackEvent('calculator_use', {
+            age: ageInput.value,
+            height: heightInput.value,
+            height_unit: heightUnit.value,
+            weight: weightInput.value,
+            weight_unit: weightUnit.value
+        });
+    }, 3000);
+
+    [ageInput, heightInput, heightInInput, weightInput].forEach(input => {
+        input.addEventListener('input', debouncedCalcTrack);
+    });
+    heightUnit.addEventListener('change', debouncedCalcTrack);
+    weightUnit.addEventListener('change', debouncedCalcTrack);
+
+
+    // Share Button Logic
+    const shareBtn = document.getElementById('share-btn');
+    if (shareBtn) {
+        shareBtn.addEventListener('click', function() {
+            let selectedGender = genderRadios[0].checked ? genderRadios[0].value : genderRadios[1].value;
+            const sliderValue = parseInt(slider.value, 10);
+            const key = imageKeys[sliderValue];
+            
+            let slug = '';
+            if (key === 5) {
+                slug = `under-10-percent-${selectedGender}-body-fat`;
+            } else if (key === 60) {
+                slug = `over-45-percent-${selectedGender}-body-fat`;
+            } else {
+                slug = `${key}-percent-${selectedGender}-body-fat`;
+            }
+            
+            const url = window.location.origin + '/' + slug;
+            navigator.clipboard.writeText(url).then(() => {
+                const oldText = shareBtn.textContent;
+                shareBtn.textContent = 'Copied!';
+                shareBtn.style.color = 'green';
+                setTimeout(() => {
+                    shareBtn.textContent = oldText;
+                    shareBtn.style.color = '#333';
+                }, 2000);
+            }).catch(err => {
+                console.error("Could not copy text: ", err);
+            });
+        });
+    }
+
 });
